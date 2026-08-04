@@ -1,0 +1,4 @@
+﻿metric,observed,bootstrap_mean,ci_2_5,ci_97_5,block_days,n_bootstrap,scope
+n_windows,98.0,97.7005,74.0,123.0,7,2000,sampling uncertainty conditional on fixed model and threshold
+duration_h,165.5,164.747625,118.0,216.76249999999993,7,2000,sampling uncertainty conditional on fixed model and threshold
+shortfall_mwh,7056.967572545949,7032.196970024871,4603.010193345899,10059.560713151333,7,2000,sampling uncertainty conditional on fixed model and threshold
