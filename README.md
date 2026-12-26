@@ -10,7 +10,7 @@ This repository contains the paper-aligned core calculation path. It turns a tim
 2. Two-stage healthy-reference selection.
 3. Quarter-aware healthy power and conversion references.
 4. A residual reference for complex inflow conditions.
-5. `HI_B`, `HI_E`, `HI_I` and weighted CPPHI.
+5. `HI<sub>B</sub>`, `HI<sub>E</sub>`, `HI<sub>I</sub>` and weighted CPPHI.
 6. Valid-generation filtering, lower-tail thresholding, minimum duration and negative mean power-deviation checks.
 
 The public core has no absolute local paths, no SCADA records, no saved models and no paper result constants. The archived project retains the full notebooks, figures and historical versions.
