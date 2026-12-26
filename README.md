@@ -1,84 +1,44 @@
-# CPPHI wind-farm underperformance screening
+# CPPHI
 
-Reproducibility code for a condition-referenced SCADA measurement framework that distinguishes absolute low output from persistent wind-farm underperformance.
+Condition-Aware Power Performance Health Index for wind-farm SCADA data.
 
-## Scope
+This repository contains the paper-aligned core calculation path. It turns a time-indexed SCADA table into environmental and inflow descriptors, constructs a healthy operating reference, calculates three complementary health indices, fuses them into CPPHI, and identifies continuous low-performance windows.
 
-This repository supports **retrospective candidate-window screening** from unlabeled wind-farm SCADA data. It does not diagnose specific faults, and the healthy-reference shortfall is a ranking proxy rather than field-confirmed energy loss.
+## Included method
 
-## Public data
+1. Atmospheric density, wind-shear, veer, turbulence and calendar features.
+2. Two-stage healthy-reference selection.
+3. Quarter-aware healthy power and conversion references.
+4. A residual reference for complex inflow conditions.
+5. `HI_B`, `HI_E`, `HI_I` and weighted CPPHI.
+6. Valid-generation filtering, lower-tail thresholding, minimum duration and negative mean power-deviation checks.
 
-The wind-farm SCADA dataset is publicly available from Figshare:
+The public core has no absolute local paths, no SCADA records, no saved models and no paper result constants. The archived project retains the full notebooks, figures and historical versions.
 
-- [Wind data and code](https://figshare.com/articles/dataset/Wind_data/32251977)
+## Input columns
 
-Raw data are not duplicated in this repository. After preparing the method-consistent full-year table, place it at:
+The loader accepts the Chinese column names used by the project and normalizes them internally. Required measurements are timestamp, hub-height wind speed and direction, four mast wind-speed and direction levels, temperature, pressure and actual power. `rh` is optional for this core implementation.
 
-```text
-work/full_year_cpphi_results_existing.csv
+## Example
+
+```python
+from cpphi_core import (load_scada, engineer_features, select_healthy_reference,
+                        build_reference_models, compute_cpphi,
+                        identify_low_performance)
+
+df = engineer_features(load_scada("your_scada.csv"))
+stage1, reference = select_healthy_reference(df)
+models = build_reference_models(reference)
+scored = compute_cpphi(df, models)
+point, windows, threshold = identify_low_performance(scored, reference.index)
 ```
 
-The analysis expects at least the time, power, healthy-reference power, wind-speed, CPPHI-component, CPPHI, and shortfall-proxy columns used by the scripts.
+The implementation is intended for method inspection and adaptation. It does not claim to reproduce a paper-level result without the study data and the exact project configuration.
 
 ## Environment
 
-```bash
-python -m venv .venv
+```sh
 python -m pip install -r requirements.txt
 ```
 
-Python 3.10 or later is recommended.
-
-## Main analyses
-
-Run the unified component, ablation, baseline, threshold, weight-sensitivity, and moving-block-bootstrap analyses:
-
-```bash
-python supplement_experiments.py
-```
-
-Run minimum-duration sensitivity under the same corrected screening protocol:
-
-```bash
-python run_minimum_duration_sensitivity.py
-```
-
-Reproduce the 3%, 5%, and 7% lower-tail threshold analysis:
-
-```bash
-python calculate_method_consistent_threshold_sensitivity.py
-```
-
-Generated tables and figures are written to `outputs/`.
-
-## Prespecified screening protocol
-
-- 15-minute sampling interval (`dt = 0.25 h`)
-- active regime: hub-height wind speed >= 4.5 m/s, healthy-reference power >= 5 MW, and actual power >= 5 MW
-- lower-tail threshold derived from active refined-reference samples
-- default threshold quantile: 5%
-- minimum duration: four consecutive samples (1 h)
-- retained-window adverse-direction condition: mean(actual power - healthy-reference power) < 0
-
-## Reproducibility notes
-
-- Sample identities are retained during reference refinement to avoid index-reset ambiguity.
-- Randomized analyses use fixed seeds defined in the scripts.
-- Threshold sensitivity is interpreted as a nested screening hierarchy, not threshold invariance.
-- The study is retrospective and single-site; prospective deployment and cross-site transfer require separate validation and recalibration.
-
-## Repository contents
-
-- `supplement_experiments.py`: unified comparisons, sensitivity analyses, bootstrap uncertainty, and publication outputs
-- `run_minimum_duration_sensitivity.py`: duration-constraint sensitivity
-- `calculate_method_consistent_threshold_sensitivity.py`: 3%/5%/7% threshold nesting
-- `requirements.txt`: Python dependencies
-- `results_*.csv`: compact summary tables generated for the manuscript
-
-## Citation
-
-If you use this code, please cite the associated manuscript after publication and the Figshare dataset linked above.
-
-## License
-
-No open-source license has yet been assigned. The repository is publicly readable, but reuse permissions remain reserved until a license is added.
+No license is selected for this repository.
